@@ -34,11 +34,23 @@
                     'bold'    => 'DejaVu Sans',
                 ];
             }
+
+            $logoDataUri = null;
+
+            $logoPath = core()->getConfigData('general.design.admin_logo.logo_image')
+                ? storage_path('app/public/' . core()->getConfigData('general.design.admin_logo.logo_image'))
+                : base_path('packages/Webkul/Admin/src/Resources/assets/images/logo.svg');
+
+            if (is_file($logoPath)) {
+                $logoMimeType = mime_content_type($logoPath) ?: 'image/png';
+                $logoDataUri = 'data:' . $logoMimeType . ';base64,' . base64_encode(file_get_contents($logoPath));
+            }
         @endphp
 
         <!-- lang supports inclusion -->
         <style type="text/css">
             * {
+            
                 margin: 0;
                 padding: 0;
                 box-sizing: border-box;
@@ -81,7 +93,8 @@
             }
 
             .logo-container img {
-                max-width: 100%;
+                max-width: 140px;
+                max-height: 48px;
                 height: auto;
             }
 
@@ -163,6 +176,15 @@
         <div class="page">
             <!-- Header -->
             <div class="page-header">
+                @if ($logoDataUri)
+                    <div class="logo-container {{ in_array($locale, ['fa', 'ar']) ? 'rtl' : '' }}">
+                        <img
+                            src="{{ $logoDataUri }}"
+                            alt="Logo"
+                        >
+                    </div>
+                @endif
+
                 <b>@lang('admin::app.quotes.index.pdf.title')</b>
             </div>
 
